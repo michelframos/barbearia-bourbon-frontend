@@ -1,6 +1,7 @@
 import { Building2, Bell, Clock, Link2, Monitor, Settings2 } from 'lucide-react'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 
+import { UsuariosSection } from '@/modules/usuarios/components/UsuariosSection'
 import { useEmpresaConfig } from '@/modules/empresa/hooks/useEmpresaConfig'
 import { agendamentosApi } from '@/modules/agenda/api/agendamentosApi'
 import type { TrinksExportResult } from '@/modules/agenda/types/agendamento'
@@ -608,6 +609,8 @@ export function ConfiguracoesPage() {
           </div>
         </form>
       )}
+
+      <UsuariosSection />
     </div>
   )
 }

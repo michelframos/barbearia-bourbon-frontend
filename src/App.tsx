@@ -2,7 +2,9 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 import { GuestRoute, ProtectedRoute } from '@/modules/auth/components/AuthGuards'
 import { AuthProvider } from '@/modules/auth/hooks/useAuth'
+import { EsqueciSenhaPage } from '@/modules/auth/pages/EsqueciSenhaPage'
 import { LoginPage } from '@/modules/auth/pages/LoginPage'
+import { RedefinirSenhaPage } from '@/modules/auth/pages/RedefinirSenhaPage'
 import { AgendaPage } from '@/modules/agenda/pages/AgendaPage'
 import { AssistentesPage } from '@/modules/assistentes/pages/AssistentesPage'
 import { BarbeirosPage } from '@/modules/barbeiros/pages/BarbeirosPage'
@@ -22,6 +24,8 @@ export default function App() {
         <Routes>
           <Route element={<GuestRoute />}>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/esqueci-senha" element={<EsqueciSenhaPage />} />
+            <Route path="/redefinir-senha" element={<RedefinirSenhaPage />} />
           </Route>
 
           <Route element={<ProtectedRoute />}>

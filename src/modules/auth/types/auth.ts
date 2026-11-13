@@ -24,3 +24,23 @@ export type LoginResponse = {
 export type MeResponse = {
   data: AuthUser
 }
+
+export type ForgotPasswordPayload = {
+  email: string
+}
+
+export type ForgotPasswordResponse = {
+  message: string
+}
+
+export type ResetPasswordPayload = {
+  email: string
+  token: string
+  password: string
+  password_confirmation: string
+}
+
+export type ResetPasswordResponse = {
+  message: string
+}
+

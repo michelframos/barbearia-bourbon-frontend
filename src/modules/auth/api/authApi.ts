@@ -1,5 +1,13 @@
 import { httpClient } from '@/shared/api/httpClient'
-import type { LoginPayload, LoginResponse, MeResponse } from '@/modules/auth/types/auth'
+import type {
+  ForgotPasswordPayload,
+  ForgotPasswordResponse,
+  LoginPayload,
+  LoginResponse,
+  MeResponse,
+  ResetPasswordPayload,
+  ResetPasswordResponse,
+} from '@/modules/auth/types/auth'
 
 export const authApi = {
   login(payload: LoginPayload) {
@@ -17,6 +25,22 @@ export const authApi = {
   logout() {
     return httpClient<{ message: string }>('/auth/logout', {
       method: 'POST',
+    })
+  },
+
+  forgotPassword(payload: ForgotPasswordPayload) {
+    return httpClient<ForgotPasswordResponse>('/auth/forgot-password', {
+      method: 'POST',
+      body: payload,
+      auth: false,
+    })
+  },
+
+  resetPassword(payload: ResetPasswordPayload) {
+    return httpClient<ResetPasswordResponse>('/auth/reset-password', {
+      method: 'POST',
+      body: payload,
+      auth: false,
     })
   },
 }
