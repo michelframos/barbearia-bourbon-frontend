@@ -7,6 +7,7 @@ import type {
   TrinksExportResult,
   TrinksImportResult,
 } from '@/modules/agenda/types/agendamento'
+import type { TrinksSyncModos } from '@/modules/empresa/types/empresa'
 
 export const agendamentosApi = {
   list(params: { data: string; idBarbeiro?: number | null }) {
@@ -43,15 +44,17 @@ export const agendamentosApi = {
     })
   },
 
-  importarTrinks() {
+  importarTrinks(modos?: TrinksSyncModos) {
     return httpClient<TrinksImportResult>('/agendamentos/trinks/importar', {
       method: 'POST',
+      body: modos ? { modos } : {},
     })
   },
 
-  exportarTrinks() {
+  exportarTrinks(modos?: TrinksSyncModos) {
     return httpClient<TrinksExportResult>('/agendamentos/trinks/exportar', {
       method: 'POST',
+      body: modos ? { modos } : {},
     })
   },
 }

@@ -20,6 +20,7 @@ import { Skeleton } from '@/shared/ui/skeleton'
 const emptyForm: BarbeiroPayload = {
   nome: '',
   telefone: '',
+  codigo_ponto: '',
   status_operacional: 'offline',
   hora_entrada: '',
   servico_ids: [],
@@ -158,6 +159,7 @@ export function BarbeirosPage() {
     setForm({
       nome: item.nome,
       telefone: item.telefone ?? '',
+      codigo_ponto: item.codigo_ponto ?? '',
       status_operacional: item.status_operacional,
       hora_entrada: item.hora_entrada ?? '',
       servico_ids: item.servico_ids ?? item.servicos?.map((s) => s.id) ?? [],
@@ -206,6 +208,7 @@ export function BarbeirosPage() {
     const payload: BarbeiroPayload = {
       nome: form.nome.trim(),
       telefone: form.telefone?.trim() || null,
+      codigo_ponto: form.codigo_ponto?.trim() || null,
       status_operacional: form.status_operacional,
       hora_entrada: form.hora_entrada?.trim() || null,
       servico_ids: form.servico_ids ?? [],
@@ -658,6 +661,23 @@ export function BarbeirosPage() {
               value={form.telefone ?? ''}
               onChange={(e) => setForm((prev) => ({ ...prev, telefone: e.target.value }))}
               placeholder="(11) 99999-0000"
+            />
+          </div>
+          <div>
+            <FieldLabel htmlFor="barbeiro-codigo-ponto">Código do ponto</FieldLabel>
+            <Input
+              id="barbeiro-codigo-ponto"
+              value={form.codigo_ponto ?? ''}
+              onChange={(e) =>
+                setForm((prev) => ({
+                  ...prev,
+                  codigo_ponto: e.target.value.replace(/\D/g, '').slice(0, 6),
+                }))
+              }
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="4 a 6 dígitos"
+              maxLength={6}
             />
           </div>
           <div>

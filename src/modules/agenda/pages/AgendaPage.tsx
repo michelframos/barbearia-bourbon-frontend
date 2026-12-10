@@ -4,9 +4,9 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { AgendaGradeGrid } from '@/modules/agenda/components/AgendaGradeGrid'
 import { useAgenda } from '@/modules/agenda/hooks/useAgenda'
 import { useVisibleBarbeiros } from '@/modules/agenda/hooks/useVisibleBarbeiros'
-import { agendamentosApi } from '@/modules/agenda/api/agendamentosApi'
-import type { Agendamento, AgendamentoPayload, TrinksImportResult } from '@/modules/agenda/types/agendamento'
+import type { Agendamento, AgendamentoPayload } from '@/modules/agenda/types/agendamento'
 import { useEmpresaConfig } from '@/modules/empresa/hooks/useEmpresaConfig'
+import { TrinksSyncModal } from '@/modules/trinks/components/TrinksSyncModal'
 import { useAssistentes } from '@/modules/assistentes/hooks/useAssistentes'
 import { useBarbeiros } from '@/modules/barbeiros/hooks/useBarbeiros'
 import { useClientes } from '@/modules/clientes/hooks/useClientes'
@@ -127,9 +127,9 @@ export function AgendaPage() {
   const [saving, setSaving] = useState(false)
   const [cancelTarget, setCancelTarget] = useState<Agendamento | null>(null)
   const [cancelling, setCancelling] = useState(false)
-  const [sincronizando, setSincronizando] = useState(false)
+  const [syncModalOpen, setSyncModalOpen] = useState(false)
   const [syncErro, setSyncErro] = useState<string | null>(null)
-  const [syncResumo, setSyncResumo] = useState<TrinksImportResult | null>(null)
+  const [syncResumo, setSyncResumo] = useState<string | null>(null)
 
   const barbeirosAtivos = useMemo(
     () => barbeiros.filter((item) => item.status === 'a'),
@@ -274,21 +274,6 @@ export function AgendaPage() {
     }
   }
 
-  async function sincronizarTrinks() {
-    setSincronizando(true)
-    setSyncErro(null)
-    setSyncResumo(null)
-    try {
-      const resultado = await agendamentosApi.importarTrinks()
-      setSyncResumo(resultado)
-      await reload()
-    } catch (err) {
-      setSyncErro(err instanceof ApiError ? err.message : 'Falha ao sincronizar com a Thinks.')
-    } finally {
-      setSincronizando(false)
-    }
-  }
-
   return (
     <div className="animate-fade-in flex min-h-0 flex-1 flex-col gap-4">
       <PageHeader
@@ -301,11 +286,14 @@ export function AgendaPage() {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => void sincronizarTrinks()}
-                disabled={sincronizando}
+                onClick={() => {
+                  setSyncErro(null)
+                  setSyncResumo(null)
+                  setSyncModalOpen(true)
+                }}
               >
-                <RefreshCw className={cn('size-4', sincronizando && 'animate-spin')} />
-                {sincronizando ? 'Sincronizando…' : 'Sincronizar com a Thinks'}
+                <RefreshCw className="size-4" />
+                Sincronizar com a Trinks
               </Button>
             ) : null}
             <Button type="button" onClick={() => openCreate()}>
@@ -324,17 +312,7 @@ export function AgendaPage() {
 
       {syncResumo ? (
         <div className="shrink-0 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm">
-          <p>
-            Criados: {syncResumo.criados}. Vinculados: {syncResumo.vinculados}. Ignorados:{' '}
-            {syncResumo.ignorados}.
-          </p>
-          {syncResumo.erros.length > 0 ? (
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-red-300">
-              {syncResumo.erros.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          ) : null}
+          {syncResumo}
         </div>
       ) : null}
 
@@ -706,6 +684,29 @@ export function AgendaPage() {
         loading={cancelling}
         onConfirm={() => void handleCancelConfirm()}
         onCancel={() => setCancelTarget(null)}
+      />
+
+      <TrinksSyncModal
+        open={syncModalOpen}
+        onClose={() => setSyncModalOpen(false)}
+        initialModos={empresa?.trinks_sync_modos}
+        onDone={async (resultado) => {
+          const enviados = resultado.exportacao?.enviados ?? 0
+          const criados = resultado.importacao?.criados ?? 0
+          const vinculados = resultado.importacao?.vinculados ?? 0
+          const ignorados = resultado.importacao?.ignorados ?? 0
+          const erros = [
+            ...(resultado.importacao?.erros ?? []),
+            ...(resultado.exportacao?.erros ?? []),
+          ]
+          setSyncErro(null)
+          setSyncResumo(
+            erros.length > 0
+              ? `Sync concluída com ${erros.length} erro(s). Criados: ${criados}. Vinculados: ${vinculados}. Ignorados: ${ignorados}. Enviados: ${enviados}.`
+              : `Criados: ${criados}. Vinculados: ${vinculados}. Ignorados: ${ignorados}. Enviados: ${enviados}.`,
+          )
+          await reload()
+        }}
       />
     </div>
   )

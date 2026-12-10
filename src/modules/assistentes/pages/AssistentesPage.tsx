@@ -38,6 +38,7 @@ import { Switch } from '@/shared/ui/switch'
 const emptyForm: AssistentePayload = {
   nome: '',
   telefone: '',
+  codigo_ponto: '',
   turno: 'Manhã',
   ordem_sequencial: null,
   status_operacional: 'offline',
@@ -201,6 +202,7 @@ export function AssistentesPage() {
     setForm({
       nome: item.nome,
       telefone: item.telefone ?? '',
+      codigo_ponto: item.codigo_ponto ?? '',
       turno: item.turno ?? 'Manhã',
       ordem_sequencial: item.ordem_sequencial ?? null,
       status_operacional: item.status_operacional,
@@ -218,6 +220,7 @@ export function AssistentesPage() {
     const payload: AssistentePayload = {
       nome: form.nome.trim(),
       telefone: form.telefone?.trim() || null,
+      codigo_ponto: form.codigo_ponto?.trim() || null,
       turno: form.turno || null,
       ordem_sequencial: form.ordem_sequencial ? Number(form.ordem_sequencial) : null,
       status_operacional: form.status_operacional,
@@ -670,6 +673,23 @@ export function AssistentesPage() {
               value={form.telefone ?? ''}
               onChange={(e) => setForm((prev) => ({ ...prev, telefone: e.target.value }))}
               placeholder="(11) 99999-0000"
+            />
+          </div>
+          <div>
+            <FieldLabel htmlFor="assistente-codigo-ponto">Código do ponto</FieldLabel>
+            <Input
+              id="assistente-codigo-ponto"
+              value={form.codigo_ponto ?? ''}
+              onChange={(e) =>
+                setForm((prev) => ({
+                  ...prev,
+                  codigo_ponto: e.target.value.replace(/\D/g, '').slice(0, 6),
+                }))
+              }
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="4 a 6 dígitos"
+              maxLength={6}
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
