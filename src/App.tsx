@@ -14,6 +14,7 @@ import { DashboardPage } from '@/modules/dashboard/pages/DashboardPage'
 import { HistoricoPage } from '@/modules/historico/pages/HistoricoPage'
 import { PainelPage } from '@/modules/painel/pages/PainelPage'
 import { PainelTvPage } from '@/modules/painel-tv/pages/PainelTvPage'
+import { PontoPage } from '@/modules/ponto/pages/PontoPage'
 import { ServicosPage } from '@/modules/servicos/pages/ServicosPage'
 import { AppShell } from '@/shared/layout/AppShell'
 
@@ -27,6 +28,8 @@ export default function App() {
             <Route path="/esqueci-senha" element={<EsqueciSenhaPage />} />
             <Route path="/redefinir-senha" element={<RedefinirSenhaPage />} />
           </Route>
+
+          <Route path="ponto" element={<PontoPage />} />
 
           <Route element={<ProtectedRoute />}>
             <Route path="painel-tv" element={<PainelTvPage />} />

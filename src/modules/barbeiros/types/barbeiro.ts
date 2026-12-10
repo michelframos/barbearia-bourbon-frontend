@@ -18,6 +18,7 @@ export type Barbeiro = {
   id_empresa: number
   nome: string
   telefone: string | null
+  codigo_ponto?: string | null
   foto?: string | null
   foto_url?: string | null
   status_operacional: 'disponivel' | 'em_atendimento' | 'offline' | 'aguardando' | string
@@ -33,6 +34,7 @@ export type Barbeiro = {
 export type BarbeiroPayload = {
   nome: string
   telefone?: string | null
+  codigo_ponto?: string | null
   status_operacional?: string
   hora_entrada?: string | null
   status?: string

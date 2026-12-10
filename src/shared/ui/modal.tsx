@@ -12,9 +12,22 @@ type ModalProps = {
   children: ReactNode
   footer?: ReactNode
   className?: string
+  overlayClassName?: string
+  /** Impede Escape, clique no overlay e o botão X. */
+  closeDisabled?: boolean
 }
 
-export function Modal({ open, title, description, onClose, children, footer, className }: ModalProps) {
+export function Modal({
+  open,
+  title,
+  description,
+  onClose,
+  children,
+  footer,
+  className,
+  overlayClassName,
+  closeDisabled = false,
+}: ModalProps) {
   useEffect(() => {
     if (!open) return
 
@@ -22,7 +35,7 @@ export function Modal({ open, title, description, onClose, children, footer, cla
     document.body.style.overflow = 'hidden'
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape' && !closeDisabled) onClose()
     }
 
     window.addEventListener('keydown', onKeyDown)
@@ -31,19 +44,26 @@ export function Modal({ open, title, description, onClose, children, footer, cla
       document.body.style.overflow = previous
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [open, onClose])
+  }, [open, onClose, closeDisabled])
 
   if (!open || typeof document === 'undefined') {
     return null
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
+    <div
+      className={cn(
+        'fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6',
+        overlayClassName,
+      )}
+    >
       <button
         type="button"
         aria-label="Fechar overlay"
         className="absolute inset-0 bg-black/70 backdrop-blur-[2px]"
-        onClick={onClose}
+        onClick={() => {
+          if (!closeDisabled) onClose()
+        }}
       />
 
       <div
@@ -71,8 +91,9 @@ export function Modal({ open, title, description, onClose, children, footer, cla
           <button
             type="button"
             aria-label="Fechar"
+            disabled={closeDisabled}
             onClick={onClose}
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#2a2a2a] text-[#b0b0b0] transition-colors hover:bg-[#333] hover:text-white"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#2a2a2a] text-[#b0b0b0] transition-colors hover:bg-[#333] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#2a2a2a] disabled:hover:text-[#b0b0b0]"
           >
             <X className="size-4" />
           </button>

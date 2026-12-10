@@ -3,15 +3,17 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 
 import { UsuariosSection } from '@/modules/usuarios/components/UsuariosSection'
 import { useEmpresaConfig } from '@/modules/empresa/hooks/useEmpresaConfig'
-import { agendamentosApi } from '@/modules/agenda/api/agendamentosApi'
-import type { TrinksExportResult } from '@/modules/agenda/types/agendamento'
 import type {
   Empresa,
   FonteOrdemAssistente,
   MomentoAtribuicaoAssistente,
   ModoSelecaoAssistente,
   ResetCursorAssistente,
+  TrinksSyncModos,
 } from '@/modules/empresa/types/empresa'
+import { mergeTrinksSyncModos } from '@/modules/empresa/types/empresa'
+import { TrinksSyncModal } from '@/modules/trinks/components/TrinksSyncModal'
+import { TrinksSyncModosFields } from '@/modules/trinks/components/TrinksSyncModosFields'
 import { ApiError } from '@/shared/api/httpClient'
 import { PageHeader } from '@/shared/layout/PageHeader'
 import { Button } from '@/shared/ui/button'
@@ -40,6 +42,7 @@ type FormState = {
   trinks_ativo: boolean
   trinks_estabelecimento_id: string
   trinks_api_key: string
+  trinks_sync_modos: TrinksSyncModos
 }
 
 function formFromEmpresa(empresa: Empresa): FormState {
@@ -62,6 +65,7 @@ function formFromEmpresa(empresa: Empresa): FormState {
     trinks_ativo: empresa.trinks_ativo ?? false,
     trinks_estabelecimento_id: empresa.trinks_estabelecimento_id ?? '',
     trinks_api_key: '',
+    trinks_sync_modos: mergeTrinksSyncModos(empresa.trinks_sync_modos),
   }
 }
 
@@ -124,8 +128,7 @@ export function ConfiguracoesPage() {
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
-  const [exportando, setExportando] = useState(false)
-  const [exportResumo, setExportResumo] = useState<TrinksExportResult | null>(null)
+  const [syncModalOpen, setSyncModalOpen] = useState(false)
 
   useEffect(() => {
     if (empresa) {
@@ -202,6 +205,7 @@ export function ConfiguracoesPage() {
         momento_atribuicao_assistente: form.momento_atribuicao_assistente,
         trinks_ativo: form.trinks_ativo,
         trinks_estabelecimento_id: form.trinks_estabelecimento_id.trim() || null,
+        trinks_sync_modos: form.trinks_sync_modos,
         ...(form.trinks_api_key.trim() ? { trinks_api_key: form.trinks_api_key.trim() } : {}),
       })
       setSuccess('Configurações salvas com sucesso.')
@@ -209,26 +213,6 @@ export function ConfiguracoesPage() {
       setFormError(err instanceof ApiError ? err.message : 'Falha ao salvar configurações.')
     } finally {
       setSaving(false)
-    }
-  }
-
-  async function enviarLocais() {
-    setExportando(true)
-    setExportResumo(null)
-    setFormError(null)
-    setSuccess(null)
-    try {
-      const resultado = await agendamentosApi.exportarTrinks()
-      setExportResumo(resultado)
-      setSuccess(
-        resultado.erros.length > 0
-          ? `Enviados ${resultado.enviados} agendamento(s). Alguns não foram aceitos pela Trinks.`
-          : `Enviados ${resultado.enviados} agendamento(s) para a Trinks.`,
-      )
-    } catch (err) {
-      setFormError(err instanceof ApiError ? err.message : 'Falha ao enviar agendamentos para a Trinks.')
-    } finally {
-      setExportando(false)
     }
   }
 
@@ -556,6 +540,20 @@ export function ConfiguracoesPage() {
             </div>
             <div className="space-y-3 rounded-xl border border-[var(--border)] px-4 py-4">
               <div>
+                <p className="font-medium">O que sincronizar</p>
+                <p className="mt-1 text-sm text-[var(--foreground-muted)]">
+                  Padrão usado no webhook, no envio automático ao criar/editar e como base do modal na
+                  Agenda. Em cada sincronização manual dá para alterar só aquela execução.
+                </p>
+              </div>
+              <TrinksSyncModosFields
+                value={form.trinks_sync_modos}
+                onChange={(next) => setForm((prev) => prev && { ...prev, trinks_sync_modos: next })}
+                idPrefix="cfg-trinks-sync"
+              />
+            </div>
+            <div className="space-y-3 rounded-xl border border-[var(--border)] px-4 py-4">
+              <div>
                 <p className="font-medium">Webhook</p>
                 <p className="mt-1 text-sm text-[var(--foreground-muted)]">
                   O webhook é o endereço que a Trinks chama quando um agendamento é criado, alterado ou
@@ -576,16 +574,9 @@ export function ConfiguracoesPage() {
             </div>
             {empresa?.trinks_ativo ? (
               <div className="space-y-3">
-                <Button type="button" variant="outline" disabled={exportando} onClick={() => void enviarLocais()}>
-                  {exportando ? 'Enviando…' : 'Enviar agendamentos locais para a Trinks'}
+                <Button type="button" variant="outline" onClick={() => setSyncModalOpen(true)}>
+                  Sincronizar agora com a Trinks
                 </Button>
-                {exportResumo && exportResumo.erros.length > 0 ? (
-                  <ul className="list-disc space-y-1 pl-5 text-sm text-red-300">
-                    {exportResumo.erros.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                ) : null}
               </div>
             ) : null}
           </Section>
@@ -611,6 +602,26 @@ export function ConfiguracoesPage() {
       )}
 
       <UsuariosSection />
+
+      <TrinksSyncModal
+        open={syncModalOpen}
+        onClose={() => setSyncModalOpen(false)}
+        initialModos={form?.trinks_sync_modos ?? empresa?.trinks_sync_modos}
+        onDone={(resultado) => {
+          const enviados = resultado.exportacao?.enviados ?? 0
+          const criados = resultado.importacao?.criados ?? 0
+          const vinculados = resultado.importacao?.vinculados ?? 0
+          const erros = [
+            ...(resultado.importacao?.erros ?? []),
+            ...(resultado.exportacao?.erros ?? []),
+          ]
+          setSuccess(
+            erros.length > 0
+              ? `Sync concluída com ${erros.length} erro(s): ${criados} criado(s), ${vinculados} vinculado(s), ${enviados} enviado(s).`
+              : `Sync concluída: ${criados} criado(s), ${vinculados} vinculado(s), ${enviados} enviado(s).`,
+          )
+        }}
+      />
     </div>
   )
 }

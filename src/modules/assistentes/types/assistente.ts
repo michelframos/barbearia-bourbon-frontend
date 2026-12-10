@@ -8,6 +8,7 @@ export type Assistente = {
   id_empresa: number
   nome: string
   telefone: string | null
+  codigo_ponto?: string | null
   turno: string | null
   ordem_sequencial?: number | null
   hora_checkin?: string | null
@@ -21,6 +22,7 @@ export type Assistente = {
 export type AssistentePayload = {
   nome: string
   telefone?: string | null
+  codigo_ponto?: string | null
   turno?: string | null
   ordem_sequencial?: number | null
   hora_checkin?: string | null
