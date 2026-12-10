@@ -71,11 +71,11 @@ export function Modal({
         aria-modal="true"
         aria-labelledby="modal-title"
         className={cn(
-          'relative z-10 w-full max-w-[440px] rounded-2xl border border-[#2a2a2a] bg-[#1c1c1c] p-7 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)] sm:p-8',
+          'relative z-10 flex max-h-[min(90vh,880px)] w-full max-w-[440px] flex-col overflow-hidden rounded-2xl border border-[#2a2a2a] bg-[#1c1c1c] shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)]',
           className,
         )}
       >
-        <div className="mb-6 flex items-start justify-between gap-4">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#2a2a2a] px-7 py-5 sm:px-8 sm:py-6">
           <div className="min-w-0">
             <h2
               id="modal-title"
@@ -99,9 +99,15 @@ export function Modal({
           </button>
         </div>
 
-        <div className="space-y-4">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-7 py-5 sm:px-8 sm:py-6">
+          <div className="space-y-4">{children}</div>
+        </div>
 
-        {footer ? <div className="mt-7 flex items-center justify-end gap-3">{footer}</div> : null}
+        {footer ? (
+          <div className="flex shrink-0 items-center justify-end gap-3 border-t border-[#2a2a2a] px-7 py-4 sm:px-8 sm:py-5">
+            {footer}
+          </div>
+        ) : null}
       </div>
     </div>,
     document.body,
