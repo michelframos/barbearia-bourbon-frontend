@@ -558,8 +558,9 @@ export function ConfiguracoesPage() {
                 <p className="mt-1 text-sm text-[var(--foreground-muted)]">
                   O webhook é o endereço que a Trinks chama quando um agendamento é criado, alterado ou
                   cancelado lá. Este sistema recebe esses avisos e atualiza a agenda local. Nas
-                  configurações da Trinks, no campo de webhook do Conecta Trinks, informe somente este
-                  endereço:
+                  configurações da Trinks, no campo de webhook do Conecta Trinks, informe exatamente a URL
+                  abaixo — use o domínio da API (em geral o subdomínio <code className="text-[var(--foreground)]">api.</code>),
+                  nunca o site da barbearia:
                 </p>
               </div>
               <div className="space-y-1.5">
@@ -568,8 +569,9 @@ export function ConfiguracoesPage() {
               </div>
               <p className="text-sm text-[var(--foreground-muted)]">
                 A Trinks envia todos os eventos para a mesma URL. Este sistema trata inclusão, alteração e
-                exclusão de agendamento. O endereço precisa ser HTTPS e acessível na internet. Um endereço
-                local, como localhost, não recebe os avisos da Trinks.
+                exclusão de agendamento. O endereço precisa ser HTTPS, apontar para a API e ser acessível na
+                internet. Se o cadastro apontar para o frontend, a Trinks recebe HTML e nenhum evento é
+                processado. Localhost também não recebe os avisos da Trinks.
               </p>
             </div>
             {empresa?.trinks_ativo ? (
