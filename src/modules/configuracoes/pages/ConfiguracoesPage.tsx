@@ -14,6 +14,7 @@ import type {
 import { mergeTrinksSyncModos } from '@/modules/empresa/types/empresa'
 import { TrinksSyncModal } from '@/modules/trinks/components/TrinksSyncModal'
 import { TrinksSyncModosFields } from '@/modules/trinks/components/TrinksSyncModosFields'
+import { TrinksWebhookLogs } from '@/modules/trinks/components/TrinksWebhookLogs'
 import { ApiError } from '@/shared/api/httpClient'
 import { PageHeader } from '@/shared/layout/PageHeader'
 import { Button } from '@/shared/ui/button'
@@ -574,6 +575,7 @@ export function ConfiguracoesPage() {
                 processado. Localhost também não recebe os avisos da Trinks.
               </p>
             </div>
+            <TrinksWebhookLogs />
             {empresa?.trinks_ativo ? (
               <div className="space-y-3">
                 <Button type="button" variant="outline" onClick={() => setSyncModalOpen(true)}>
